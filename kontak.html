@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hubungi Kami — LUMEA Depo Peti Kemas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter:wght@300;400;500;600&family=Pinyon+Script&family=Playfair+Display:ital,wght@0,500;0,700;1,400&display=swap" rel="stylesheet" />
+</head>
+<body class="theme-dark page-shell">
+  <div class="custom-cursor" id="custom-cursor"><span id="cursor-label"></span></div>
+
+  <header class="site-header" id="site-header">
+    <a href="/index.html" class="brand-logo" aria-label="LUMEA Home">
+      <img src="src/assets/lumea.png" alt="LUMEA Logo" />
+    </a>
+    <nav class="main-nav">
+      <a href="/layanan.html">Layanan</a>
+      <a href="/alur-kerja.html">Alur Kerja</a>
+      <a href="/tipe-unit.html">Tipe Unit</a>
+      <a href="/profil-depo.html">Profil Depo</a>
+      <a href="/jurnal.html">Jurnal</a>
+    </nav>
+    <a href="/kontak.html" class="nav-cta" data-cursor="KONTAK">Hubungi Kami</a>
+    <button class="mobile-menu-toggle" id="mobile-menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu">MENU</button>
+  </header>
+
+  <div class="mobile-menu-overlay" id="mobile-menu" aria-hidden="true">
+    <nav class="mobile-menu-nav">
+      <a href="/layanan.html">Layanan</a>
+      <a href="/alur-kerja.html">Alur Kerja</a>
+      <a href="/tipe-unit.html">Tipe Unit</a>
+      <a href="/profil-depo.html">Profil Depo</a>
+      <a href="/jurnal.html">Jurnal</a>
+      <a href="/kontak.html" class="mobile-menu-cta is-active">Hubungi Kami</a>
+    </nav>
+  </div>
+
+  <main>
+    <section class="sub-hero theme-dark">
+      <img class="sub-hero-bg" src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=900&q=80" alt="Kontak operasional LUMEA" />
+      <div class="sub-hero-overlay"></div>
+      <div class="container sub-hero-inner">
+        <div class="sub-breadcrumb sub-anim">
+          <a href="/index.html">Beranda</a><span>/</span><span class="current">Hubungi Kami</span>
+        </div>
+        <h1 class="sub-hero-title sub-anim">Mari Bicara <em>Operasional</em></h1>
+        <div class="sub-hero-bottom sub-anim">
+          <p class="sub-hero-desc">Hubungi tim kami untuk permintaan tarif penyimpanan, jadwal pencucian dan perbaikan IICL-6, inspeksi PTI reefer, maupun kunjungan lokasi yard.</p>
+          <span class="sub-hero-meta">(06) · RESPON CEPAT</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="page-section theme-dark">
+      <div class="container">
+        <div class="contact-grid">
+          <div class="reveal-up">
+            <span class="meta-label">Saluran Langsung</span>
+            <div class="contact-item">
+              <small>WhatsApp Operasional</small>
+              <a href="https://wa.me/6285930411943" target="_blank" rel="noopener">0859-3041-1943</a>
+            </div>
+            <div class="contact-item">
+              <small>Telepon</small>
+              <a href="tel:+6289609129926">0896-0912-9926</a>
+            </div>
+            <div class="contact-item">
+              <small>Email Resmi</small>
+              <a href="mailto:faqihiqih@gmail.com">faqihiqih@gmail.com</a>
+            </div>
+            <div class="contact-item">
+              <small>Lokasi Yard</small>
+              <p>Kawasan Industri Pelabuhan,<br />Jakarta Utara</p>
+            </div>
+          </div>
+
+          <div class="reveal-up">
+            <span class="meta-label">Formulir Permintaan</span>
+            <form class="contact-form" id="contact-form">
+              <div class="form-row-2">
+                <div class="form-field">
+                  <label for="nama">Nama Lengkap</label>
+                  <input type="text" id="nama" name="nama" placeholder="Nama Anda" required />
+                </div>
+                <div class="form-field">
+                  <label for="perusahaan">Perusahaan / Pelayaran</label>
+                  <input type="text" id="perusahaan" name="perusahaan" placeholder="Nama perusahaan (opsional)" />
+                </div>
+              </div>
+              <div class="form-field">
+                <label for="layanan">Kategori Layanan</label>
+                <select id="layanan" name="layanan">
+                  <option value="Empty Container Storage">Empty Container Storage</option>
+                  <option value="Container Washing & Sanitation">Container Washing &amp; Sanitation</option>
+                  <option value="IICL-6 Structural Repair">IICL-6 Structural Repair</option>
+                  <option value="Reefer Pre-Trip Inspection">Reefer Pre-Trip Inspection</option>
+                  <option value="Survey & EIR Digital">Survey &amp; EIR Digital</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="pesan">Detail Kebutuhan &amp; Jumlah Unit</label>
+                <textarea id="pesan" name="pesan" placeholder="Contoh: 12 unit 40ft HC butuh pencucian &amp; light test minggu ini" required></textarea>
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn-lime-solid" data-cursor="KIRIM">Kirim Permintaan</button>
+                <a href="https://wa.me/6285930411943" target="_blank" rel="noopener" class="pill-btn-outline" data-cursor="WA">Chat WhatsApp</a>
+              </div>
+              <div class="contact-feedback" id="contact-feedback"></div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer-directory theme-dark">
+    <div class="container">
+      <div class="footer-cols">
+        <div>
+          <span class="meta-label">Terhubung Dengan LUMEA</span>
+          <form class="email-form" id="email-form">
+            <input type="email" placeholder="Alamat email Anda" required />
+            <button type="submit" aria-label="Kirim email">→</button>
+          </form>
+          <span class="form-feedback" id="form-feedback"></span>
+        </div>
+        <div class="footer-nav-col">
+          <span class="meta-label">Navigasi</span>
+          <a href="/index.html">Beranda</a>
+          <a href="/layanan.html">Layanan</a>
+          <a href="/alur-kerja.html">Alur Kerja</a>
+          <a href="/tipe-unit.html">Tipe Unit</a>
+        </div>
+        <div class="footer-nav-col">
+          <span class="meta-label">Informasi</span>
+          <a href="/profil-depo.html">Profil Depo</a>
+          <a href="/jurnal.html">Jurnal</a>
+          <a href="/kontak.html">Hubungi Kami</a>
+          <a href="mailto:faqihiqih@gmail.com">faqihiqih@gmail.com</a>
+        </div>
+      </div>
+      <div class="giant-wordmark">FQH STUDIO</div>
+      <div class="footer-legal">
+        <span>© 2026 LUMEA DEPO · KAWASAN INDUSTRI PELABUHAN, JAKARTA UTARA</span>
+        <button class="back-to-top" id="back-to-top" type="button">KEMBALI KE ATAS ↑</button>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="/src/pages.js"></script>
+</body>
+</html>

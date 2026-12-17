@@ -431,8 +431,7 @@ h2 em {
 .mobile-menu-overlay.is-open .mobile-menu-nav a:nth-child(6) { transition-delay: 0.26s; }
 
 .mobile-menu-nav a:hover,
-.mobile-menu-nav a:active,
-.mobile-menu-nav a.mobile-menu-cta {
+.mobile-menu-nav a:active {
   color: var(--accent-lime);
   font-style: italic;
 }

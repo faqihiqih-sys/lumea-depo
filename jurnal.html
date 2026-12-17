@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jurnal — LUMEA Depo Peti Kemas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter:wght@300;400;500;600&family=Pinyon+Script&family=Playfair+Display:ital,wght@0,500;0,700;1,400&display=swap" rel="stylesheet" />
+</head>
+<body class="theme-dark page-shell">
+  <div class="custom-cursor" id="custom-cursor"><span id="cursor-label"></span></div>
+
+  <header class="site-header" id="site-header">
+    <a href="/index.html" class="brand-logo" aria-label="LUMEA Home">
+      <img src="src/assets/lumea.png" alt="LUMEA Logo" />
+    </a>
+    <nav class="main-nav">
+      <a href="/layanan.html">Layanan</a>
+      <a href="/alur-kerja.html">Alur Kerja</a>
+      <a href="/tipe-unit.html">Tipe Unit</a>
+      <a href="/profil-depo.html">Profil Depo</a>
+      <a href="/jurnal.html" class="is-active">Jurnal</a>
+    </nav>
+    <a href="/kontak.html" class="nav-cta" data-cursor="KONTAK">Hubungi Kami</a>
+    <button class="mobile-menu-toggle" id="mobile-menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu">MENU</button>
+  </header>
+
+  <div class="mobile-menu-overlay" id="mobile-menu" aria-hidden="true">
+    <nav class="mobile-menu-nav">
+      <a href="/layanan.html">Layanan</a>
+      <a href="/alur-kerja.html">Alur Kerja</a>
+      <a href="/tipe-unit.html">Tipe Unit</a>
+      <a href="/profil-depo.html">Profil Depo</a>
+      <a href="/jurnal.html" class="is-active">Jurnal</a>
+      <a href="/kontak.html" class="mobile-menu-cta">Hubungi Kami</a>
+    </nav>
+  </div>
+
+  <main>
+    <section class="sub-hero theme-dark">
+      <img class="sub-hero-bg" src="https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?auto=format&fit=crop&w=900&q=80" alt="Jurnal wawasan logistik dan peti kemas" />
+      <div class="sub-hero-overlay"></div>
+      <div class="container sub-hero-inner">
+        <div class="sub-breadcrumb sub-anim">
+          <a href="/index.html">Beranda</a><span>/</span><span class="current">Jurnal</span>
+        </div>
+        <h1 class="sub-hero-title sub-anim">Catatan <em>Operasional</em> &amp; Wawasan</h1>
+        <div class="sub-hero-bottom sub-anim">
+          <p class="sub-hero-desc">Kumpulan artikel teknis seputar standar inspeksi IICL-6, efisiensi yard, perawatan unit reefer, serta praktik terbaik pengelolaan peti kemas kosong.</p>
+          <span class="sub-hero-meta">(05) · EDITORIAL LUMEA</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="page-section theme-cream">
+      <div class="container">
+        <article
+          class="featured-article reveal-up"
+          data-article
+          data-cursor="BACA"
+          data-meta="STANDAR IICL · DESEMBER 2026"
+          data-title="Mengapa Uji Light Test Wajib Sebelum Peti Kemas Masuk Blok Siap Muat"
+          data-img="https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?auto=format&fit=crop&w=900&q=80"
+          data-content="Celah mikroskopis pada sambungan atap baja corten atau karet pintu yang aus sering tidak terlihat dari pemeriksaan luar. Padahal saat berada di atas kapal atau terkena hujan deras, rembesan air kecil sekalipun dapat merusak seluruh kargo di dalam unit.||Melalui pengujian light test—menutup pintu rapat dari dalam lalu memeriksa ada tidaknya berkas cahaya yang masuk—surveyor dapat memastikan unit benar-benar kedap air sebelum dinyatakan available di lapangan siap muat.||Prosedur singkat ini terbukti secara signifikan menekan risiko klaim kargo basah dan mempercepat proses audit pelanggan ekspor."
+        >
+          <div class="featured-thumb">
+            <img src="https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?auto=format&fit=crop&w=900&q=80" alt="Artikel utama light test" />
+          </div>
+          <div class="featured-copy">
+            <span class="meta-label">Sorotan Utama · Standar IICL</span>
+            <h3>Mengapa Uji Light Test Wajib Sebelum Peti Kemas Masuk Blok Siap Muat</h3>
+            <p>Langkah inspeksi sederhana di akhir proses restorasi baja corten yang menentukan keamanan kargo ekspor selama pelayaran.</p>
+            <span class="text-arrow-link">Baca Artikel Lengkap</span>
+          </div>
+        </article>
+
+        <div class="filter-bar reveal-up" data-filter-group="journal">
+          <button class="filter-btn active" type="button" data-filter="all">Semua</button>
+          <button class="filter-btn" type="button" data-filter="operasional">Operasional</button>
+          <button class="filter-btn" type="button" data-filter="iicl">Standar IICL</button>
+          <button class="filter-btn" type="button" data-filter="reefer">Reefer</button>
+        </div>
+
+        <div class="journal-grid">
+          <article
+            class="journal-card reveal-up"
+            data-filter-item="journal"
+            data-category="operasional"
+            data-article
+            data-cursor="BACA"
+            data-meta="OPERASIONAL · NOV 2026"
+            data-title="Menata Blok Yard untuk Memangkas Waktu Tunggu Armada Trailer"
+            data-img="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=900&q=80"
+            data-content="Pemisahan blok berdasarkan ukuran unit, pemilik pelayaran, dan status perbaikan mencegah manuver ganda alat berat saat jam sibuk.||Dengan pencatatan lokasi tumpukan secara digital sejak gate-in, operator reach stacker langsung menuju baris dan tier yang tepat tanpa pencarian manual di lapangan."
+          >
+            <div class="journal-thumb">
+              <img src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=900&q=80" alt="Penataan blok yard" />
+            </div>
+            <div class="journal-meta"><span>OPERASIONAL</span><span>NOV 2026</span></div>
+            <h3>Menata Blok Yard untuk Memangkas Waktu Tunggu Armada Trailer</h3>
+          </article>
+
+          <article
+            class="journal-card journal-card-tall reveal-up"
+            data-filter-item="journal"
+            data-category="reefer"
+            data-article
+            data-cursor="BACA"
+            data-meta="REEFER · OKT 2026"
+            data-title="Checklist Pre-Trip Inspection pada Unit Reefer Sebelum Pengiriman"
+            data-img="https://images.unsplash.com/photo-1578575437130-527eed3abbec?auto=format&fit=crop&w=900&q=80"
+            data-content="Pre-Trip Inspection memastikan sistem pendingin, sensor suhu, serta kipas evaporator bekerja stabil sesuai titik setel yang dibutuhkan muatan.||Pengecekan drainase dan kondisi insulasi dinding juga dilakukan agar tidak terjadi kondensasi berlebih yang dapat mengganggu kualitas produk beku atau farmasi."
+          >
+            <div class="journal-thumb">
+              <img src="https://images.unsplash.com/photo-1578575437130-527eed3abbec?auto=format&fit=crop&w=900&q=80" alt="Checklist PTI reefer" />
+            </div>
+            <div class="journal-meta"><span>REEFER</span><span>OKT 2026</span></div>
+            <h3>Checklist Pre-Trip Inspection pada Unit Reefer Sebelum Pengiriman</h3>
+          </article>
+
+          <article
+            class="journal-card reveal-up"
+            data-filter-item="journal"
+            data-category="iicl"
+            data-article
+            data-cursor="BACA"
+            data-meta="STANDAR IICL · SEP 2026"
+            data-title="Membedakan Kerusakan Wear & Tear vs Kerusakan Operasional"
+            data-img="https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?auto=format&fit=crop&w=900&q=80"
+            data-content="Kejelasan antara keausan wajar (wear and tear) dan kerusakan akibat benturan operasional membantu pemilik peti kemas dan pengirim menyepakati biaya perbaikan secara objektif.||Dokumentasi foto beresolusi baik pada saat gate-in menjadi acuan utama agar tidak timbul sengketa tanggung jawab di kemudian hari."
+          >
+            <div class="journal-thumb">
+              <img src="https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?auto=format&fit=crop&w=900&q=80" alt="Standar kerusakan peti kemas" />
+            </div>
+            <div class="journal-meta"><span>STANDAR IICL</span><span>SEP 2026</span></div>
+            <h3>Membedakan Kerusakan Wear &amp; Tear vs Kerusakan Operasional</h3>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <div class="article-modal" id="article-modal" aria-hidden="true" role="dialog" aria-modal="true">
+      <div class="article-modal-backdrop"></div>
+      <div class="article-modal-panel">
+        <button class="article-modal-close" id="modal-close" type="button">TUTUP ×</button>
+        <div class="article-modal-img"><img id="modal-img" src="" alt="" /></div>
+        <span class="meta-label" id="modal-meta"></span>
+        <h3 id="modal-title"></h3>
+        <div class="article-modal-body" id="modal-body"></div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer-directory theme-dark">
+    <div class="container">
+      <div class="footer-cols">
+        <div>
+          <span class="meta-label">Terhubung Dengan LUMEA</span>
+          <form class="email-form" id="email-form">
+            <input type="email" placeholder="Alamat email Anda" required />
+            <button type="submit" aria-label="Kirim email">→</button>
+          </form>
+          <span class="form-feedback" id="form-feedback"></span>
+        </div>
+        <div class="footer-nav-col">
+          <span class="meta-label">Navigasi</span>
+          <a href="/index.html">Beranda</a>
+          <a href="/layanan.html">Layanan</a>
+          <a href="/alur-kerja.html">Alur Kerja</a>
+          <a href="/tipe-unit.html">Tipe Unit</a>
+        </div>
+        <div class="footer-nav-col">
+          <span class="meta-label">Informasi</span>
+          <a href="/profil-depo.html">Profil Depo</a>
+          <a href="/jurnal.html">Jurnal</a>
+          <a href="/kontak.html">Hubungi Kami</a>
+          <a href="mailto:faqihiqih@gmail.com">faqihiqih@gmail.com</a>
+        </div>
+      </div>
+      <div class="giant-wordmark">FQH STUDIO</div>
+      <div class="footer-legal">
+        <span>© 2026 LUMEA DEPO · KAWASAN INDUSTRI PELABUHAN, JAKARTA UTARA</span>
+        <button class="back-to-top" id="back-to-top" type="button">KEMBALI KE ATAS ↑</button>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="/src/pages.js"></script>
+</body>
+</html>
