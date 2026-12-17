@@ -692,55 +692,133 @@ gsap.utils.toArray('.journal-card').forEach((card, i) => {
   });
 });
 
-// 15. GIANT FOOTER WORDMARK ANIMATION
+// 15. GIANT FOOTER WORDMARK — SPOTLIGHT LAMP (DESKTOP & MOBILE)
 const giantWordmark = document.querySelector('.giant-wordmark');
 if (giantWordmark) {
   const rawText = giantWordmark.textContent.trim();
   giantWordmark.setAttribute('aria-label', rawText);
-  giantWordmark.innerHTML = rawText
-    .split('')
-    .map((char) =>
-      char === ' '
-        ? '<span class="gw-space">&nbsp;</span>'
-        : `<span class="gw-char" aria-hidden="true">${char}</span>`
-    )
-    .join('');
+  giantWordmark.innerHTML = `
+    <span class="gw-stage" aria-hidden="true">
+      <span class="gw-beam"></span>
+      <span class="gw-layer gw-base">${rawText}</span>
+      <span class="gw-layer gw-halo">${rawText}</span>
+      <span class="gw-layer gw-lit">${rawText}</span>
+    </span>
+  `;
 
-  const gwChars = giantWordmark.querySelectorAll('.gw-char');
+  const gwStage = giantWordmark.querySelector('.gw-stage');
+  const gwBeam = giantWordmark.querySelector('.gw-beam');
 
+  let spotX = 0;
+  let spotY = 0;
+  let targetX = 0;
+  let targetY = 0;
+  let spotOpacity = 0;
+  let targetOpacity = 0;
+  let spotLerp = 0.18;
+  let spotRafId = null;
+
+  function applySpotlight() {
+    gwStage.style.setProperty('--spot-x', `${spotX}px`);
+    gwStage.style.setProperty('--spot-y', `${spotY}px`);
+    gwStage.style.setProperty('--spot-opacity', spotOpacity.toFixed(3));
+    gwBeam.style.transform = `translate3d(${spotX}px, ${spotY}px, 0) translate(-50%, -50%)`;
+  }
+
+  function tickSpotlight() {
+    spotX += (targetX - spotX) * spotLerp;
+    spotY += (targetY - spotY) * spotLerp;
+    spotOpacity += (targetOpacity - spotOpacity) * 0.12;
+    applySpotlight();
+
+    const settled =
+      Math.abs(targetX - spotX) < 0.25 &&
+      Math.abs(targetY - spotY) < 0.25 &&
+      Math.abs(targetOpacity - spotOpacity) < 0.005;
+
+    if (!settled) {
+      spotRafId = requestAnimationFrame(tickSpotlight);
+    } else {
+      spotX = targetX;
+      spotY = targetY;
+      spotOpacity = targetOpacity;
+      applySpotlight();
+      spotRafId = null;
+    }
+  }
+
+  function ensureSpotlightLoop() {
+    if (!spotRafId) {
+      spotRafId = requestAnimationFrame(tickSpotlight);
+    }
+  }
+
+  function setSpotTarget(clientX, clientY, lerpSpeed = 0.18) {
+    const rect = gwStage.getBoundingClientRect();
+    targetX = clientX - rect.left;
+    targetY = clientY - rect.top;
+    spotLerp = lerpSpeed;
+
+    // Muncul tepat di titik awal kursor/sentuhan agar tidak meluncur dari sudut
+    if (spotOpacity < 0.04) {
+      spotX = targetX;
+      spotY = targetY;
+    }
+
+    targetOpacity = 1;
+    ensureSpotlightLoop();
+  }
+
+  function hideSpotlight() {
+    targetOpacity = 0;
+    ensureSpotlightLoop();
+  }
+
+  // Desktop (Mouse / Pointer)
+  giantWordmark.addEventListener('pointerenter', (e) => {
+    if (e.pointerType === 'mouse') setSpotTarget(e.clientX, e.clientY, 0.18);
+  });
+  giantWordmark.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'mouse') setSpotTarget(e.clientX, e.clientY, 0.18);
+  });
+  giantWordmark.addEventListener('pointerleave', (e) => {
+    if (e.pointerType === 'mouse') hideSpotlight();
+  });
+
+  // Mobile (Sentuh & Geser; scroll vertikal tetap normal)
+  giantWordmark.addEventListener(
+    'touchstart',
+    (e) => {
+      const touch = e.touches[0];
+      if (touch) setSpotTarget(touch.clientX, touch.clientY, 0.3);
+    },
+    { passive: true }
+  );
+  giantWordmark.addEventListener(
+    'touchmove',
+    (e) => {
+      const touch = e.touches[0];
+      if (touch) setSpotTarget(touch.clientX, touch.clientY, 0.3);
+    },
+    { passive: true }
+  );
+  giantWordmark.addEventListener('touchend', hideSpotlight, { passive: true });
+  giantWordmark.addEventListener('touchcancel', hideSpotlight, { passive: true });
+
+  // Animasi masuk lembut saat footer tercapai
   gsap.fromTo(
-    gwChars,
-    { yPercent: 115, opacity: 0 },
+    gwStage,
+    { y: 40, opacity: 0 },
     {
-      yPercent: 0,
+      y: 0,
       opacity: 1,
       duration: 1.1,
-      stagger: 0.045,
-      ease: 'power4.out',
+      ease: 'power3.out',
       scrollTrigger: {
-        trigger: '.footer-directory',
-        start: 'top 85%',
-        toggleActions: 'play none none reverse',
+        trigger: giantWordmark,
+        start: 'top 92%',
+        once: true,
       },
     }
   );
-
-  gwChars.forEach((char) => {
-    char.addEventListener('mouseenter', () => {
-      gsap.to(char, {
-        y: -12,
-        color: '#B8E600',
-        duration: 0.3,
-        ease: 'power2.out',
-      });
-    });
-    char.addEventListener('mouseleave', () => {
-      gsap.to(char, {
-        y: 0,
-        color: '',
-        duration: 0.45,
-        ease: 'power2.out',
-      });
-    });
-  });
 }

@@ -23,6 +23,52 @@
   box-sizing: border-box;
 }
 
+/* GLOBAL: HILANGKAN BLOK BIRU, SELEKSI TEKS & OUTLINE SAAT KLIK/SENTUH */
+*,
+*::before,
+*::after {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+}
+
+*:focus,
+*:focus-visible,
+*:active {
+  outline: none;
+}
+
+::selection {
+  background: transparent;
+  color: inherit;
+}
+
+::-moz-selection {
+  background: transparent;
+  color: inherit;
+}
+
+/* Tetap izinkan ketik/pilih teks di kolom input */
+input,
+textarea {
+  user-select: text;
+  -webkit-user-select: text;
+  -moz-user-select: text;
+  -ms-user-select: text;
+}
+
+/* Sembunyikan cursor bawaan di desktop, sisakan lingkaran custom cursor */
+@media (hover: hover) and (pointer: fine) {
+  html,
+  body,
+  body * {
+    cursor: none !important;
+  }
+}
+
 html {
   background-color: var(--dark-bg);
   color: var(--text-light);
@@ -37,6 +83,7 @@ img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  -webkit-user-drag: none;
 }
 
 a {
@@ -173,7 +220,7 @@ h2 em {
   font-weight: 600;
 }
 
-@media (hover: none) {
+@media (hover: none), (pointer: coarse) {
   .custom-cursor, .floating-preview { display: none !important; }
 }
 
@@ -1393,9 +1440,12 @@ h2 em {
 .footer-directory {
   padding-top: 5rem;
   padding-bottom: 3rem;
+  overflow-x: clip;
 }
 
 .footer-cols {
+  position: relative;
+  z-index: 2;
   display: grid;
   grid-template-columns: 1.4fr 1fr 1fr;
   gap: 3rem;
@@ -1447,18 +1497,9 @@ h2 em {
   color: var(--accent-lime);
 }
 
-.giant-wordmark {
-  font-family: var(--font-display);
-  font-size: clamp(2.8rem, 11vw, 10.6rem);
-  font-weight: 700;
-  line-height: 0.88;
-  letter-spacing: -0.02em;
-  text-align: center;
-  white-space: nowrap;
-  margin: 1rem 0 3.5rem;
-}
-
 .footer-legal {
+  position: relative;
+  z-index: 2;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -1640,32 +1681,155 @@ h2 em {
   .metrics-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
-/* GIANT FOOTER WORDMARK */
+/* GIANT FOOTER WORDMARK — SPOTLIGHT LAMP (TANPA KOTAK) */
 .giant-wordmark {
+  --spot-x: 50%;
+  --spot-y: 50%;
+  --spot-opacity: 0;
+  --spot-core: 155px;
+  --spot-halo: 245px;
+  --spot-beam: 380px;
+
+  position: relative;
+  z-index: 1;
   display: flex;
   justify-content: center;
-  align-items: baseline;
+  align-items: center;
   width: 100%;
-  overflow: hidden;
-  margin: 3.5rem 0 2rem;
-  font-family: 'Cormorant Garamond', 'Playfair Display', serif;
-  font-size: clamp(2.6rem, 12.5vw, 13.5rem);
-  font-weight: 400;
-  line-height: 0.9;
-  letter-spacing: -0.02em;
-  text-transform: uppercase;
-  color: rgba(244, 246, 248, 0.14);
-  user-select: none;
-  -webkit-user-select: none;
-  cursor: default;
+  margin: 2.5rem 0 1.5rem;
+  padding: 2rem 0;
+  overflow: visible;
+  touch-action: pan-y;
+  background: none;
+  border: none;
+  outline: none;
+  box-shadow: none;
 }
 
-.giant-wordmark .gw-char,
-.giant-wordmark .gw-space {
+.giant-wordmark,
+.giant-wordmark:hover {
+  color: transparent;
+}
+
+/* Ruang ekstra + margin negatif agar ekor huruf Q & cahaya memudar halus tanpa terpotong */
+.giant-wordmark .gw-stage {
+  position: relative;
   display: inline-block;
+  box-sizing: border-box;
+  padding: 120px 100px;
+  margin: -120px -100px;
+  line-height: 1.08;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.giant-wordmark .gw-beam {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 0;
+  width: var(--spot-beam);
+  height: var(--spot-beam);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(244, 246, 248, 0.2) 0%,
+    rgba(184, 230, 0, 0.24) 28%,
+    rgba(184, 230, 0, 0.07) 52%,
+    rgba(11, 14, 17, 0) 74%
+  );
+  opacity: var(--spot-opacity, 0);
+  pointer-events: none;
   will-change: transform, opacity;
 }
 
-.giant-wordmark .gw-space {
-  width: 0.28em;
+.giant-wordmark .gw-layer,
+.giant-wordmark .gw-layer:hover {
+  display: block;
+  font-family: 'Playfair Display', 'Cormorant Garamond', serif;
+  font-size: clamp(2.4rem, 11.4vw, 11.5rem);
+  font-weight: 700;
+  font-style: normal;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: none;
+  animation: none;
+  transition: none;
+}
+
+/* Lapisan dasar: transparan/redup seperti versi Netlify */
+.giant-wordmark .gw-base {
+  position: relative;
+  z-index: 1;
+  color: rgba(244, 246, 248, 0.14);
+}
+
+.giant-wordmark .gw-halo,
+.giant-wordmark .gw-lit {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  padding: inherit;
+  opacity: var(--spot-opacity, 0);
+  pointer-events: none;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+/* Lapisan tepi cahaya: pendar hijau LUMEA */
+.giant-wordmark .gw-halo {
+  z-index: 2;
+  color: #B8E600;
+  text-shadow:
+    0 0 18px rgba(184, 230, 0, 0.65),
+    0 0 38px rgba(184, 230, 0, 0.3);
+  -webkit-mask-image: radial-gradient(
+    circle var(--spot-halo) at var(--spot-x) var(--spot-y),
+    rgba(0, 0, 0, 0.95) 0%,
+    rgba(0, 0, 0, 0.5) 42%,
+    transparent 78%
+  );
+  mask-image: radial-gradient(
+    circle var(--spot-halo) at var(--spot-x) var(--spot-y),
+    rgba(0, 0, 0, 0.95) 0%,
+    rgba(0, 0, 0, 0.5) 42%,
+    transparent 78%
+  );
+}
+
+/* Lapisan inti cahaya: teks menjadi putih terang */
+.giant-wordmark .gw-lit {
+  z-index: 3;
+  color: #F4F6F8;
+  text-shadow:
+    0 0 14px rgba(244, 246, 248, 0.5),
+    0 0 28px rgba(184, 230, 0, 0.35);
+  -webkit-mask-image: radial-gradient(
+    circle var(--spot-core) at var(--spot-x) var(--spot-y),
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 0.85) 38%,
+    transparent 76%
+  );
+  mask-image: radial-gradient(
+    circle var(--spot-core) at var(--spot-x) var(--spot-y),
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 0.85) 38%,
+    transparent 76%
+  );
+}
+
+@media (max-width: 768px) {
+  .giant-wordmark {
+    --spot-core: 68px;
+    --spot-halo: 112px;
+    --spot-beam: 190px;
+    padding: 1.5rem 0;
+  }
+
+  .giant-wordmark .gw-stage {
+    padding: 75px 50px;
+    margin: -75px -50px;
+  }
 }
