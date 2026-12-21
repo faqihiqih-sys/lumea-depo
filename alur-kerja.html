@@ -7,6 +7,37 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter:wght@300;400;500;600&family=Pinyon+Script&family=Playfair+Display:ital,wght@0,500;0,700;1,400&display=swap" rel="stylesheet" />
+<style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #0B0E11;
+      color: #F4F6F8;
+      overflow-x: clip;
+    }
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+    .brand-logo img {
+      max-height: 44px;
+      width: auto;
+    }
+    .mobile-menu-overlay {
+      position: fixed;
+      inset: 0;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      html, body, body * {
+        cursor: none !important;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="/src/style.css" />
+  <link rel="stylesheet" href="/src/pages.css" />
 </head>
 <body class="theme-dark page-shell">
   <div class="custom-cursor" id="custom-cursor"><span id="cursor-label"></span></div>
@@ -193,9 +224,11 @@
         </div>
       </div>
       <div class="giant-wordmark">FQH STUDIO</div>
+
       <div class="footer-legal">
-        <span>© 2026 LUMEA DEPO · KAWASAN INDUSTRI PELABUHAN, JAKARTA UTARA</span>
-        <button class="back-to-top" id="back-to-top" type="button">KEMBALI KE ATAS ↑</button>
+        <span>© 2026 FQH STUDIO.</span>
+        <span>STORAGE · WASHING · IICL REPAIR</span>
+        <button type="button" class="back-to-top" id="back-to-top">BACK TO TOP ↑</button>
       </div>
     </div>
   </footer>

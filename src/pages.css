@@ -900,3 +900,372 @@ select {
     margin-top: 0;
   }
 }
+
+/* ============================================================================
+   EDITORIAL KINETIC TYPOGRAPHY & DISTINCT CARD STYLES (6 SUB-HALAMAN LUMEA)
+   Ganti blok .kt-* lama di paling bawah src/pages.css
+   ============================================================================ */
+
+/* Pastikan teks hero selalu tajam di atas overlay gelap */
+.kt-hero-safe {
+  position: relative !important;
+  z-index: 4 !important;
+}
+
+/* Scroll progress hairline paling atas */
+.kt-scroll-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9998;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, #B8E600 0%, #F4F6F8 100%);
+  transform-origin: left center;
+  transform: scaleX(0);
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* Mask & Word reveal — padding ekstra supaya descender & italic tidak terpotong */
+.kt-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding: 0.1em 0.06em 0.24em 0.02em;
+  margin: -0.1em -0.06em -0.24em -0.02em;
+  will-change: transform;
+}
+
+.kt-word {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+.kt-accent-glide {
+  display: inline-block;
+  will-change: transform;
+}
+
+/* Eyebrow garis aksen bersih (pengganti scramble) */
+.kt-eyebrow {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  --kt-rule: 1;
+}
+
+.kt-eyebrow::before {
+  content: '';
+  display: inline-block;
+  width: 22px;
+  height: 1.5px;
+  background: #B8E600;
+  transform-origin: left center;
+  transform: scaleX(var(--kt-rule, 1));
+}
+
+.kt-eyebrow.kt-on-light::before {
+  background: #4D6600;
+}
+
+/* Manifesto Scroll Illumination (khusus pernyataan besar / quote / opt-in) */
+.kt-manifesto .kt-m-word {
+  display: inline-block;
+  opacity: 0.34;
+  transition: opacity 0.24s ease, color 0.24s ease;
+}
+
+.kt-manifesto .kt-m-word.is-lit {
+  opacity: 1;
+}
+
+.kt-manifesto.kt-on-dark .kt-m-word.is-active {
+  color: #B8E600;
+}
+
+.kt-manifesto.kt-on-light .kt-m-word.is-active {
+  color: #4D6600;
+}
+
+/* Vertical roll text */
+.kt-roll {
+  position: relative;
+  display: inline-flex;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+
+.kt-roll-track {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  line-height: 1.15;
+  transition: transform 0.45s cubic-bezier(0.19, 1, 0.22, 1);
+}
+
+.kt-roll-clone {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  color: #B8E600;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .kt-roll:hover .kt-roll-track {
+    transform: translateY(-100%);
+  }
+}
+
+/* Bingkai gambar untuk curtain wipe & parallax halus */
+.kt-media {
+  overflow: hidden;
+  will-change: clip-path;
+}
+
+.kt-media img {
+  display: block;
+  width: 100%;
+  will-change: transform;
+}
+
+/* Base card */
+.kt-card {
+  position: relative;
+}
+
+/* --------------------------------------------------------------------------
+   VARIAN A — UNIT / KATALOG (tipe-unit.html): Hairline bawah + cursor sheen
+   -------------------------------------------------------------------------- */
+.kt-card--unit {
+  --mx: 50%;
+  --my: 50%;
+  border-radius: 0;
+  transition: transform 0.32s ease, box-shadow 0.32s ease, border-color 0.32s ease;
+}
+
+.kt-card--unit.kt-on-light {
+  background: #FFFFFF;
+  border-bottom: 1px solid rgba(11, 14, 17, 0.14);
+}
+
+.kt-card--unit.kt-on-dark {
+  background: rgba(18, 23, 29, 0.72);
+  border-bottom: 1px solid rgba(244, 246, 248, 0.14);
+}
+
+.kt-card--unit::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 100%;
+  height: 2px;
+  background: #B8E600;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.42s cubic-bezier(0.19, 1, 0.22, 1);
+  pointer-events: none;
+}
+
+.kt-card--unit.kt-on-light::after {
+  background: #0B0E11;
+}
+
+.kt-card--unit::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: radial-gradient(
+    240px circle at var(--mx) var(--my),
+    rgba(184, 230, 0, 0.14),
+    transparent 70%
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.26s ease;
+}
+
+.kt-card--unit.is-spot::before {
+  opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .kt-card--unit:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 18px 36px -24px rgba(11, 14, 17, 0.28);
+  }
+  .kt-card--unit:hover::after {
+    transform: scaleX(1);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   VARIAN B — EDITORIAL / JURNAL (jurnal.html): Garis atas tipis + hover sweep
+   -------------------------------------------------------------------------- */
+.kt-card--editorial {
+  border: none;
+  border-radius: 0;
+  transition: background 0.32s ease, transform 0.32s ease;
+}
+
+.kt-card--editorial.kt-on-light {
+  border-top: 1px solid rgba(11, 14, 17, 0.15);
+}
+
+.kt-card--editorial.kt-on-dark {
+  border-top: 1px solid rgba(244, 246, 248, 0.16);
+}
+
+.kt-card--editorial::after {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: #B8E600;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.48s cubic-bezier(0.19, 1, 0.22, 1);
+  pointer-events: none;
+}
+
+.kt-card--editorial.kt-on-light::after {
+  background: #0B0E11;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .kt-card--editorial:hover::after {
+    transform: scaleX(1);
+  }
+  .kt-card--editorial:hover .kt-media img {
+    filter: brightness(1.04);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   VARIAN C — METRIC MONOLITH (profil-depo.html): Garis atas laser ikut scroll
+   -------------------------------------------------------------------------- */
+.kt-card--metric {
+  --kt-line: 1;
+  border: none;
+  border-radius: 0;
+}
+
+.kt-card--metric::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: #B8E600;
+  transform: scaleX(var(--kt-line, 1));
+  transform-origin: left center;
+  pointer-events: none;
+}
+
+.kt-card--metric.kt-on-light::before {
+  background: #0B0E11;
+}
+
+/* --------------------------------------------------------------------------
+   VARIAN D — PANEL (3 pilar Fondasi Kerja LUMEA): Indeks sudut + sheen halus
+   -------------------------------------------------------------------------- */
+.kt-card--panel {
+  --mx: 50%;
+  --my: 50%;
+  overflow: hidden;
+  border-radius: 2px;
+  transition: border-color 0.28s ease, transform 0.28s ease;
+}
+
+.kt-card--panel.kt-on-light {
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(11, 14, 17, 0.09);
+}
+
+.kt-card--panel.kt-on-dark {
+  background: rgba(16, 21, 27, 0.65);
+  border: 1px solid rgba(244, 246, 248, 0.1);
+}
+
+.kt-card--panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(
+    220px circle at var(--mx) var(--my),
+    rgba(184, 230, 0, 0.13),
+    transparent 74%
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.26s ease;
+}
+
+.kt-card--panel.is-spot::before {
+  opacity: 1;
+}
+
+.kt-card--panel[data-kt-idx]::after {
+  content: attr(data-kt-idx);
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  opacity: 0.42;
+  pointer-events: none;
+  transition: opacity 0.26s ease, color 0.26s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .kt-card--panel:hover {
+    transform: translateY(-3px);
+    border-color: rgba(184, 230, 0, 0.4);
+  }
+  .kt-card--panel[data-kt-idx]:hover::after {
+    opacity: 1;
+    color: #4D6600;
+  }
+  .kt-card--panel.kt-on-dark[data-kt-idx]:hover::after {
+    color: #B8E600;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   VARIAN E — ROW / ACCORDION (alur-kerja.html & kontak.html): Garis bawah aktif
+   -------------------------------------------------------------------------- */
+.kt-card--row::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: #B8E600;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.42s cubic-bezier(0.19, 1, 0.22, 1);
+  pointer-events: none;
+}
+
+.kt-card--row.kt-on-light::after {
+  background: #0B0E11;
+}
+
+.kt-card--row:hover::after,
+.kt-card--row.is-open::after {
+  transform: scaleX(1);
+}
+
+/* Aksesibilitas reduced motion */
+html.kt-reduced .kt-manifesto .kt-m-word {
+  opacity: 1;
+}

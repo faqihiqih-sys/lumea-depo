@@ -1,7 +1,7 @@
-import './style.css';
 import Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -26,8 +26,8 @@ let lastScrollY = window.scrollY;
 function setMobileMenu(open) {
   if (!mobileMenu || !mobileMenuToggle) return;
   mobileMenu.classList.toggle('is-open', open);
-  header.classList.toggle('menu-open', open);
-  header.classList.remove('nav-hidden');
+  header?.classList.toggle('menu-open', open);
+  header?.classList.remove('nav-hidden');
   mobileMenuToggle.textContent = open ? 'CLOSE' : 'MENU';
   mobileMenuToggle.setAttribute('aria-expanded', String(open));
   mobileMenu.setAttribute('aria-hidden', String(!open));
@@ -64,7 +64,7 @@ window.addEventListener('resize', () => {
 window.addEventListener(
   'scroll',
   () => {
-    if (mobileMenu?.classList.contains('is-open')) return;
+    if (mobileMenu?.classList.contains('is-open') || !header) return;
     const currentScrollY = window.scrollY;
     if (currentScrollY <= 60) {
       header.classList.remove('nav-hidden', 'nav-scrolled');
@@ -79,46 +79,123 @@ window.addEventListener(
   { passive: true }
 );
 
-// 3. CUSTOM MAGNETIC CURSOR & FLOATING PREVIEW
+// 3. CUSTOM CURSOR (1:1 INSTAN TANPA DELAY) & FLOATING PREVIEW
 const cursor = document.getElementById('custom-cursor');
 const cursorLabel = document.getElementById('cursor-label');
 const floatingPreview = document.getElementById('floating-preview');
 const floatingPreviewImg = document.getElementById('floating-preview-img');
+const isDesktopPointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
 let mouseX = window.innerWidth / 2;
 let mouseY = window.innerHeight / 2;
 let cursorX = mouseX;
 let cursorY = mouseY;
+let previewX = mouseX;
+let previewY = mouseY;
 
-window.addEventListener('mousemove', (e) => {
-  mouseX = e.clientX;
-  mouseY = e.clientY;
-});
-
-function animateCursor() {
-  cursorX += (mouseX - cursorX) * 0.16;
-  cursorY += (mouseY - cursorY) * 0.16;
-  if (cursor) {
-    cursor.style.left = `${cursorX}px`;
-    cursor.style.top = `${cursorY}px`;
-  }
-  if (floatingPreview) {
-    floatingPreview.style.left = `${cursorX}px`;
-    floatingPreview.style.top = `${cursorY}px`;
-  }
-  requestAnimationFrame(animateCursor);
+function setCursorPosition(x, y) {
+  if (!cursor) return;
+  cursor.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
 }
-animateCursor();
 
-document.querySelectorAll('[data-cursor]').forEach((el) => {
-  el.addEventListener('mouseenter', () => {
-    cursorLabel.textContent = el.dataset.cursor;
-    cursor.classList.add('active');
+if (cursor && isDesktopPointer) {
+  try {
+    const saved = sessionStorage.getItem('lumea_cursor');
+    if (saved) {
+      const [sx, sy] = saved.split(',').map(Number);
+      if (Number.isFinite(sx) && Number.isFinite(sy)) {
+        mouseX = sx;
+        mouseY = sy;
+        cursorX = sx;
+        cursorY = sy;
+        previewX = sx;
+        previewY = sy;
+      }
+    }
+  } catch {}
+
+  setCursorPosition(cursorX, cursorY);
+  cursor.classList.add('is-visible');
+  cursor.style.opacity = '1';
+
+  window.addEventListener(
+    'pointermove',
+    (e) => {
+      if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+      cursorX = mouseX;
+      cursorY = mouseY;
+      setCursorPosition(cursorX, cursorY);
+    },
+    { passive: true }
+  );
+
+  const clearCursorState = () => {
+    cursor.classList.remove('active', 'is-hover');
+    if (cursorLabel) cursorLabel.textContent = '';
+  };
+
+  const updateCursorState = (target) => {
+    if (!(target instanceof Element)) {
+      clearCursorState();
+      return;
+    }
+
+    const withLabel = target.closest('[data-cursor]');
+    if (withLabel) {
+      cursor.classList.add('active');
+      cursor.classList.remove('is-hover');
+      if (cursorLabel) cursorLabel.textContent = withLabel.getAttribute('data-cursor') || '';
+      return;
+    }
+
+    const clickable = target.closest('a, button, .finder-option, .category-row, .orbital-tabs li');
+    if (clickable) {
+      cursor.classList.remove('active');
+      cursor.classList.add('is-hover');
+      if (cursorLabel) cursorLabel.textContent = '';
+      return;
+    }
+
+    clearCursorState();
+  };
+
+  document.addEventListener(
+    'pointerover',
+    (e) => {
+      if (e.pointerType === 'mouse' || e.pointerType === 'pen') {
+        updateCursorState(e.target);
+      }
+    },
+    { passive: true }
+  );
+
+  document.addEventListener(
+    'pointerout',
+    (e) => {
+      if (!e.relatedTarget) clearCursorState();
+    },
+    { passive: true }
+  );
+
+  window.addEventListener('pagehide', () => {
+    try {
+      sessionStorage.setItem('lumea_cursor', `${cursorX},${cursorY}`);
+    } catch {}
   });
-  el.addEventListener('mouseleave', () => {
-    cursor.classList.remove('active');
-  });
-});
+}
+
+function animateFloatingPreview() {
+  if (floatingPreview && isDesktopPointer) {
+    previewX += (mouseX - previewX) * 0.2;
+    previewY += (mouseY - previewY) * 0.2;
+    floatingPreview.style.left = `${previewX}px`;
+    floatingPreview.style.top = `${previewY}px`;
+  }
+  requestAnimationFrame(animateFloatingPreview);
+}
+animateFloatingPreview();
 
 // ============================================================================
 // 4. SHARED ORBITAL SYSTEM (LUMEA ELECTRIC LIME & STEEL WHITE)
@@ -191,7 +268,7 @@ function drawOrbitalSystem(ctx, w, h, expandFactor, offsetX = 0, offsetY = 0) {
 const preloader = document.getElementById('preloader');
 const preloaderCounter = document.getElementById('preloader-counter');
 const preCanvas = document.getElementById('preloader-canvas');
-const preCtx = preCanvas.getContext('2d');
+const preCtx = preCanvas ? preCanvas.getContext('2d') : null;
 
 function resizePreCanvas() {
   if (!preCanvas) return;
@@ -206,7 +283,7 @@ let preActive = true;
 let preAnimId;
 
 function renderPreloaderCanvas() {
-  if (!preActive || !preCanvas) return;
+  if (!preActive || !preCanvas || !preCtx) return;
   const w = preCanvas.width;
   const h = preCanvas.height;
   const cx = w / 2;
@@ -259,20 +336,26 @@ gsap.to(counterObj, {
   ease: 'power2.inOut',
   onUpdate: () => {
     preProgress = counterObj.val / 100;
-    preloaderCounter.textContent = String(Math.floor(counterObj.val)).padStart(3, '0');
+    if (preloaderCounter) {
+      preloaderCounter.textContent = String(Math.floor(counterObj.val)).padStart(3, '0');
+    }
   },
   onComplete: () => {
     // Fade out preloader in place so the exact same orbital lines stay behind Hero text
-    gsap.to(preloader, {
-      opacity: 0,
-      duration: 1.15,
-      ease: 'power2.inOut',
-      onComplete: () => {
-        preActive = false;
-        cancelAnimationFrame(preAnimId);
-        preloader.remove();
-      },
-    });
+    if (preloader) {
+      gsap.to(preloader, {
+        opacity: 0,
+        duration: 1.15,
+        ease: 'power2.inOut',
+        onComplete: () => {
+          preActive = false;
+          cancelAnimationFrame(preAnimId);
+          preloader.remove();
+        },
+      });
+    } else {
+      preActive = false;
+    }
 
     gsap.to('.hero-anim', {
       y: 0,
@@ -287,9 +370,10 @@ gsap.to(counterObj, {
 
 // 6. HERO CANVAS (SEAMLESS CONTINUATION OF ORBITAL LINES + BOKEH PARTICLES)
 const heroCanvas = document.getElementById('hero-canvas');
-const hCtx = heroCanvas.getContext('2d');
+const hCtx = heroCanvas ? heroCanvas.getContext('2d') : null;
 
 function resizeHeroCanvas() {
+  if (!heroCanvas) return;
   heroCanvas.width = window.innerWidth;
   heroCanvas.height = window.innerHeight;
 }
@@ -311,6 +395,7 @@ const bokehMotes = Array.from({ length: 34 }, () => {
 });
 
 function drawHeroCanvas() {
+  if (!heroCanvas || !hCtx) return;
   const w = heroCanvas.width;
   const h = heroCanvas.height;
 
@@ -512,13 +597,13 @@ ScrollTrigger.create({
 // 10. HOVER FLOATING PREVIEW IN CATEGORIES LIST (SECTION 05)
 document.querySelectorAll('.category-row').forEach((row) => {
   row.addEventListener('mouseenter', () => {
-    if (row.dataset.img) floatingPreviewImg.src = row.dataset.img;
-    floatingPreview.classList.add('visible');
-    cursor.style.opacity = '0';
+    if (row.dataset.img && floatingPreviewImg) floatingPreviewImg.src = row.dataset.img;
+    if (floatingPreview) floatingPreview.classList.add('visible');
+    if (cursor) cursor.style.opacity = '0';
   });
   row.addEventListener('mouseleave', () => {
-    floatingPreview.classList.remove('visible');
-    cursor.style.opacity = '1';
+    if (floatingPreview) floatingPreview.classList.remove('visible');
+    if (cursor) cursor.style.opacity = '1';
   });
 });
 
@@ -567,9 +652,10 @@ ScrollTrigger.create({
 
 // 12. INTERACTIVE FINDER + DYNAMIC SLANTED RAIN CANVAS (SECTION 07)
 const finderCanvas = document.getElementById('finder-canvas');
-const fCtx = finderCanvas.getContext('2d');
+const fCtx = finderCanvas ? finderCanvas.getContext('2d') : null;
 
 function resizeFinderCanvas() {
+  if (!finderCanvas) return;
   finderCanvas.width = finderCanvas.offsetWidth;
   finderCanvas.height = finderCanvas.offsetHeight;
 }
@@ -579,13 +665,14 @@ resizeFinderCanvas();
 let weatherState = { speedMult: 1, slant: -3.2, opacity: 0.16 };
 
 const rainDrops = Array.from({ length: 75 }, () => ({
-  x: Math.random() * finderCanvas.width,
-  y: Math.random() * finderCanvas.height,
+  x: Math.random() * (finderCanvas ? finderCanvas.width : window.innerWidth),
+  y: Math.random() * (finderCanvas ? finderCanvas.height : window.innerHeight),
   len: Math.random() * 24 + 12,
   speed: Math.random() * 3.8 + 2.4,
 }));
 
 function drawFinderRain() {
+  if (!finderCanvas || !fCtx) return;
   fCtx.clearRect(0, 0, finderCanvas.width, finderCanvas.height);
   fCtx.strokeStyle = `rgba(244, 246, 248, ${weatherState.opacity})`;
   fCtx.lineWidth = 1;
@@ -678,7 +765,7 @@ document.getElementById('back-to-top')?.addEventListener('click', () => {
 });
 
 // 14. STAGGERED JOURNAL REVEAL (SECTION 08 / 07)
-gsap.utils.toArray('.journal-card').forEach((card, i) => {
+gsap.utils.toArray('.journal-card').forEach((card) => {
   gsap.from(card, {
     y: 60,
     opacity: 0,
@@ -708,81 +795,85 @@ if (giantWordmark) {
 
   const gwStage = giantWordmark.querySelector('.gw-stage');
   const gwBeam = giantWordmark.querySelector('.gw-beam');
+  const gwHalo = giantWordmark.querySelector('.gw-halo');
+  const gwLit = giantWordmark.querySelector('.gw-lit');
 
-  let spotX = 0;
-  let spotY = 0;
-  let targetX = 0;
-  let targetY = 0;
-  let spotOpacity = 0;
-  let targetOpacity = 0;
-  let spotLerp = 0.18;
-  let spotRafId = null;
+  let stageRect = null;
+  let rafId = null;
+  let pendingX = 0;
+  let pendingY = 0;
 
-  function applySpotlight() {
-    gwStage.style.setProperty('--spot-x', `${spotX}px`);
-    gwStage.style.setProperty('--spot-y', `${spotY}px`);
-    gwStage.style.setProperty('--spot-opacity', spotOpacity.toFixed(3));
-    gwBeam.style.transform = `translate3d(${spotX}px, ${spotY}px, 0) translate(-50%, -50%)`;
+  const invalidateRect = () => {
+    stageRect = null;
+  };
+
+  window.addEventListener('resize', invalidateRect, { passive: true });
+  window.addEventListener('scroll', invalidateRect, { passive: true });
+
+  function getRect() {
+    if (!stageRect) stageRect = gwStage.getBoundingClientRect();
+    return stageRect;
   }
 
-  function tickSpotlight() {
-    spotX += (targetX - spotX) * spotLerp;
-    spotY += (targetY - spotY) * spotLerp;
-    spotOpacity += (targetOpacity - spotOpacity) * 0.12;
-    applySpotlight();
-
-    const settled =
-      Math.abs(targetX - spotX) < 0.25 &&
-      Math.abs(targetY - spotY) < 0.25 &&
-      Math.abs(targetOpacity - spotOpacity) < 0.005;
-
-    if (!settled) {
-      spotRafId = requestAnimationFrame(tickSpotlight);
-    } else {
-      spotX = targetX;
-      spotY = targetY;
-      spotOpacity = targetOpacity;
-      applySpotlight();
-      spotRafId = null;
-    }
+  function applySpotlight(x, y) {
+    const px = `${x}px`;
+    const py = `${y}px`;
+    gwBeam.style.transform = `translate3d(${px}, ${py}, 0) translate(-50%, -50%)`;
+    gwHalo.style.setProperty('--spot-x', px);
+    gwHalo.style.setProperty('--spot-y', py);
+    gwLit.style.setProperty('--spot-x', px);
+    gwLit.style.setProperty('--spot-y', py);
   }
 
-  function ensureSpotlightLoop() {
-    if (!spotRafId) {
-      spotRafId = requestAnimationFrame(tickSpotlight);
-    }
-  }
+  function updateSpotlight(clientX, clientY) {
+    const rect = getRect();
+    pendingX = clientX - rect.left;
+    pendingY = clientY - rect.top;
 
-  function setSpotTarget(clientX, clientY, lerpSpeed = 0.18) {
-    const rect = gwStage.getBoundingClientRect();
-    targetX = clientX - rect.left;
-    targetY = clientY - rect.top;
-    spotLerp = lerpSpeed;
-
-    // Muncul tepat di titik awal kursor/sentuhan agar tidak meluncur dari sudut
-    if (spotOpacity < 0.04) {
-      spotX = targetX;
-      spotY = targetY;
+    // Saat pertama masuk, langsung muncul di titik kursor tanpa loncatan
+    if (!giantWordmark.classList.contains('is-lit')) {
+      applySpotlight(pendingX, pendingY);
+      giantWordmark.classList.add('is-lit');
+      return;
     }
 
-    targetOpacity = 1;
-    ensureSpotlightLoop();
+    // Batasi maksimal 1 pembaruan per frame layar, tanpa lerp/delay
+    if (!rafId) {
+      rafId = requestAnimationFrame(() => {
+        rafId = null;
+        applySpotlight(pendingX, pendingY);
+      });
+    }
   }
 
   function hideSpotlight() {
-    targetOpacity = 0;
-    ensureSpotlightLoop();
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+    giantWordmark.classList.remove('is-lit');
   }
 
-  // Desktop (Mouse / Pointer)
+  // Desktop (Mouse / Pen) — 1:1 instan tanpa lerp
   giantWordmark.addEventListener('pointerenter', (e) => {
-    if (e.pointerType === 'mouse') setSpotTarget(e.clientX, e.clientY, 0.18);
+    if (e.pointerType === 'mouse' || e.pointerType === 'pen') {
+      invalidateRect();
+      updateSpotlight(e.clientX, e.clientY);
+    }
   });
-  giantWordmark.addEventListener('pointermove', (e) => {
-    if (e.pointerType === 'mouse') setSpotTarget(e.clientX, e.clientY, 0.18);
-  });
+  giantWordmark.addEventListener(
+    'pointermove',
+    (e) => {
+      if (e.pointerType === 'mouse' || e.pointerType === 'pen') {
+        updateSpotlight(e.clientX, e.clientY);
+      }
+    },
+    { passive: true }
+  );
   giantWordmark.addEventListener('pointerleave', (e) => {
-    if (e.pointerType === 'mouse') hideSpotlight();
+    if (e.pointerType === 'mouse' || e.pointerType === 'pen') {
+      hideSpotlight();
+    }
   });
 
   // Mobile (Sentuh & Geser; scroll vertikal tetap normal)
@@ -790,7 +881,10 @@ if (giantWordmark) {
     'touchstart',
     (e) => {
       const touch = e.touches[0];
-      if (touch) setSpotTarget(touch.clientX, touch.clientY, 0.3);
+      if (touch) {
+        invalidateRect();
+        updateSpotlight(touch.clientX, touch.clientY);
+      }
     },
     { passive: true }
   );
@@ -798,7 +892,7 @@ if (giantWordmark) {
     'touchmove',
     (e) => {
       const touch = e.touches[0];
-      if (touch) setSpotTarget(touch.clientX, touch.clientY, 0.3);
+      if (touch) updateSpotlight(touch.clientX, touch.clientY);
     },
     { passive: true }
   );
@@ -814,6 +908,7 @@ if (giantWordmark) {
       opacity: 1,
       duration: 1.1,
       ease: 'power3.out',
+      onComplete: invalidateRect,
       scrollTrigger: {
         trigger: giantWordmark,
         start: 'top 92%',
@@ -822,3 +917,7 @@ if (giantWordmark) {
     }
   );
 }
+
+window.addEventListener('load', () => {
+  ScrollTrigger.refresh();
+});

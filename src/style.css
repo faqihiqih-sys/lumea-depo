@@ -150,15 +150,15 @@ h2 em {
   border-radius: 50%;
   pointer-events: none;
   z-index: 9998;
-  transform: translate(-50%, -50%);
+  transform: translate3d(-100px, -100px, 0) translate(-50%, -50%);
+  will-change: transform;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1),
-              height 0.35s cubic-bezier(0.16, 1, 0.3, 1),
-              background-color 0.3s ease,
-              border-color 0.3s ease,
-              opacity 0.25s ease;
+  transition: width 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+              height 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+              background-color 0.18s ease,
+              border-color 0.18s ease;
 }
 
 .custom-cursor span {
@@ -168,9 +168,18 @@ h2 em {
   color: #0B0E11;
   font-weight: 600;
   opacity: 0;
-  transition: opacity 0.2s ease;
+  transition: opacity 0.16s ease;
 }
 
+/* Zoom ringan saat hover link/tombol biasa agar teks tetap terbaca */
+.custom-cursor.is-hover {
+  width: 54px;
+  height: 54px;
+  background-color: rgba(184, 230, 0, 0.14);
+  border-color: var(--accent-lime);
+}
+
+/* Zoom penuh + label untuk elemen ber-atribut data-cursor */
 .custom-cursor.active {
   width: 88px;
   height: 88px;
@@ -1680,11 +1689,9 @@ h2 em {
   .metrics-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
-/* GIANT FOOTER WORDMARK — SPOTLIGHT LAMP (TANPA KOTAK) */
+/* GIANT FOOTER WORDMARK — SPOTLIGHT LAMP */
+
 .giant-wordmark {
-  --spot-x: 50%;
-  --spot-y: 50%;
-  --spot-opacity: 0;
   --spot-core: 155px;
   --spot-halo: 245px;
   --spot-beam: 380px;
@@ -1737,9 +1744,10 @@ h2 em {
     rgba(184, 230, 0, 0.07) 52%,
     rgba(11, 14, 17, 0) 74%
   );
-  opacity: var(--spot-opacity, 0);
+  opacity: 0;
   pointer-events: none;
   will-change: transform, opacity;
+  transition: opacity 0.22s ease;
 }
 
 .giant-wordmark .gw-layer,
@@ -1758,21 +1766,31 @@ h2 em {
   transition: none;
 }
 
-/* Lapisan dasar: transparan/redup seperti versi Netlify */
+/* Lapisan dasar: transparan/redup */
 .giant-wordmark .gw-base {
   position: relative;
   z-index: 1;
   color: rgba(244, 246, 248, 0.14);
 }
 
+/* Lapisan cahaya: gradien dibuat statis (di-cache GPU), yang digeser hanya mask-position */
 .giant-wordmark .gw-halo,
 .giant-wordmark .gw-lit {
+  --spot-x: -9999px;
+  --spot-y: -9999px;
   position: absolute;
   inset: 0;
   box-sizing: border-box;
   padding: inherit;
-  opacity: var(--spot-opacity, 0);
+  opacity: 0;
   pointer-events: none;
+  transform: translateZ(0);
+  will-change: opacity, mask-position;
+  transition: opacity 0.22s ease;
+  -webkit-mask-origin: border-box;
+  mask-origin: border-box;
+  -webkit-mask-clip: border-box;
+  mask-clip: border-box;
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
 }
@@ -1785,17 +1803,21 @@ h2 em {
     0 0 18px rgba(184, 230, 0, 0.65),
     0 0 38px rgba(184, 230, 0, 0.3);
   -webkit-mask-image: radial-gradient(
-    circle var(--spot-halo) at var(--spot-x) var(--spot-y),
+    circle closest-side,
     rgba(0, 0, 0, 0.95) 0%,
     rgba(0, 0, 0, 0.5) 42%,
     transparent 78%
   );
   mask-image: radial-gradient(
-    circle var(--spot-halo) at var(--spot-x) var(--spot-y),
+    circle closest-side,
     rgba(0, 0, 0, 0.95) 0%,
     rgba(0, 0, 0, 0.5) 42%,
     transparent 78%
   );
+  -webkit-mask-size: calc(var(--spot-halo) * 2) calc(var(--spot-halo) * 2);
+  mask-size: calc(var(--spot-halo) * 2) calc(var(--spot-halo) * 2);
+  -webkit-mask-position: calc(var(--spot-x) - var(--spot-halo)) calc(var(--spot-y) - var(--spot-halo));
+  mask-position: calc(var(--spot-x) - var(--spot-halo)) calc(var(--spot-y) - var(--spot-halo));
 }
 
 /* Lapisan inti cahaya: teks menjadi putih terang */
@@ -1806,17 +1828,27 @@ h2 em {
     0 0 14px rgba(244, 246, 248, 0.5),
     0 0 28px rgba(184, 230, 0, 0.35);
   -webkit-mask-image: radial-gradient(
-    circle var(--spot-core) at var(--spot-x) var(--spot-y),
+    circle closest-side,
     rgba(0, 0, 0, 1) 0%,
     rgba(0, 0, 0, 0.85) 38%,
     transparent 76%
   );
   mask-image: radial-gradient(
-    circle var(--spot-core) at var(--spot-x) var(--spot-y),
+    circle closest-side,
     rgba(0, 0, 0, 1) 0%,
     rgba(0, 0, 0, 0.85) 38%,
     transparent 76%
   );
+  -webkit-mask-size: calc(var(--spot-core) * 2) calc(var(--spot-core) * 2);
+  mask-size: calc(var(--spot-core) * 2) calc(var(--spot-core) * 2);
+  -webkit-mask-position: calc(var(--spot-x) - var(--spot-core)) calc(var(--spot-y) - var(--spot-core));
+  mask-position: calc(var(--spot-x) - var(--spot-core)) calc(var(--spot-y) - var(--spot-core));
+}
+
+.giant-wordmark.is-lit .gw-beam,
+.giant-wordmark.is-lit .gw-halo,
+.giant-wordmark.is-lit .gw-lit {
+  opacity: 1;
 }
 
 @media (max-width: 768px) {
@@ -1830,5 +1862,105 @@ h2 em {
   .giant-wordmark .gw-stage {
     padding: 75px 50px;
     margin: -75px -50px;
+  }
+}
+
+/* ============================================================================
+   KINETIC TYPOGRAPHY — 6 SUB-HALAMAN (RINGAN & BEBAS POTONGAN DESCENDER)
+   ============================================================================ */
+.kt-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding: 0.08em 0.06em 0.14em 0.02em;
+  margin: -0.08em -0.06em -0.14em -0.02em;
+}
+
+.kt-word {
+  display: inline-block;
+  transform-origin: left bottom;
+}
+
+/* Efek Hover Dual-Line Roll (opsional: data-kinetic="roll") */
+.kt-roll {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  line-height: 1.15;
+}
+
+.kt-roll-track {
+  position: relative;
+  display: inline-block;
+  transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.kt-roll-item {
+  display: block;
+}
+
+.kt-roll-clone {
+  position: absolute;
+  left: 0;
+  top: 100%;
+  color: var(--accent-lime, #B8E600);
+}
+
+.kt-roll:hover .kt-roll-track,
+a:hover .kt-roll-track {
+  transform: translate3d(0, -100%, 0);
+}
+
+/* Pita Teks Berjalan / Kinetic Marquee (opsional) */
+.kt-marquee {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  padding: 1.25rem 0;
+  border-top: 1px solid rgba(244, 246, 248, 0.08);
+  border-bottom: 1px solid rgba(244, 246, 248, 0.08);
+  white-space: nowrap;
+  user-select: none;
+}
+
+.kt-marquee-track {
+  display: flex;
+  width: max-content;
+  align-items: center;
+  gap: 2.5rem;
+  will-change: transform;
+  animation: kt-marquee-scroll 26s linear infinite;
+}
+
+.kt-marquee:hover .kt-marquee-track {
+  animation-play-state: paused;
+}
+
+.kt-marquee-text {
+  font-family: 'Playfair Display', 'Cormorant Garamond', serif;
+  font-size: clamp(1.6rem, 3.6vw, 3.1rem);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+  color: rgba(244, 246, 248, 0.85);
+}
+
+.kt-marquee-dot {
+  color: var(--accent-lime, #B8E600);
+  font-size: 1rem;
+}
+
+@keyframes kt-marquee-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kt-marquee-track {
+    animation: none;
   }
 }

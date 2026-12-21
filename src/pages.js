@@ -3,6 +3,7 @@ import './pages.css';
 import Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import './kinetic.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -69,39 +70,83 @@ window.addEventListener(
 );
 
 // 3. CUSTOM MAGNETIC CURSOR
-const cursor = document.getElementById('custom-cursor');
-const cursorLabel = document.getElementById('cursor-label');
-let mouseX = window.innerWidth / 2;
-let mouseY = window.innerHeight / 2;
-let cursorX = mouseX;
-let cursorY = mouseY;
+(() => {
+  const cursor = document.getElementById('custom-cursor');
+  const label = document.getElementById('cursor-label');
+  const isDesktop = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-window.addEventListener('mousemove', (e) => {
-  mouseX = e.clientX;
-  mouseY = e.clientY;
-});
+  if (!cursor || !isDesktop) return;
 
-function animateCursor() {
-  cursorX += (mouseX - cursorX) * 0.16;
-  cursorY += (mouseY - cursorY) * 0.16;
-  if (cursor) {
-    cursor.style.left = `${cursorX}px`;
-    cursor.style.top = `${cursorY}px`;
-  }
-  requestAnimationFrame(animateCursor);
-}
-animateCursor();
+  const setPos = (x, y) => {
+    cursor.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
+  };
 
-document.querySelectorAll('[data-cursor]').forEach((el) => {
-  el.addEventListener('mouseenter', () => {
-    if (!cursor || !cursorLabel) return;
-    cursorLabel.textContent = el.dataset.cursor;
-    cursor.classList.add('active');
+  let lastX = null;
+  let lastY = null;
+
+  try {
+    const saved = sessionStorage.getItem('lumea_cursor');
+    if (saved) {
+      const [sx, sy] = saved.split(',').map(Number);
+      if (Number.isFinite(sx) && Number.isFinite(sy)) {
+        lastX = sx;
+        lastY = sy;
+        setPos(sx, sy);
+      }
+    }
+  } catch {}
+
+  const clearState = () => {
+    cursor.classList.remove('active', 'is-hover');
+    if (label) label.textContent = '';
+  };
+
+  const updateHover = (target) => {
+    if (!(target instanceof Element)) {
+      clearState();
+      return;
+    }
+
+    const withLabel = target.closest('[data-cursor]');
+    if (withLabel) {
+      cursor.classList.add('active');
+      cursor.classList.remove('is-hover');
+      if (label) label.textContent = withLabel.getAttribute('data-cursor') || '';
+      return;
+    }
+
+    const clickable = target.closest('a, button, .finder-option, .category-row, .orbital-tabs li');
+    if (clickable) {
+      cursor.classList.remove('active');
+      cursor.classList.add('is-hover');
+      if (label) label.textContent = '';
+      return;
+    }
+
+    clearState();
+  };
+
+  window.addEventListener('pointermove', (e) => {
+    lastX = e.clientX;
+    lastY = e.clientY;
+    setPos(lastX, lastY);
+  }, { passive: true });
+
+  document.addEventListener('pointerover', (e) => {
+    updateHover(e.target);
+  }, { passive: true });
+
+  document.addEventListener('pointerout', (e) => {
+    if (!e.relatedTarget) clearState();
+  }, { passive: true });
+
+  window.addEventListener('pagehide', () => {
+    if (lastX === null || lastY === null) return;
+    try {
+      sessionStorage.setItem('lumea_cursor', `${lastX},${lastY}`);
+    } catch {}
   });
-  el.addEventListener('mouseleave', () => {
-    cursor?.classList.remove('active');
-  });
-});
+})();
 
 // 4. ANIMASI MASUK HERO & ELEMEN SCROLL
 const heroItems = document.querySelectorAll('.sub-anim');
@@ -264,8 +309,9 @@ document.getElementById('back-to-top')?.addEventListener('click', () => {
 });
 
 // 10. GIANT FOOTER WORDMARK — SPOTLIGHT LAMP (IDENTIK DENGAN HOMEPAGE)
+
 const giantWordmark = document.querySelector('.giant-wordmark');
-if (giantWordmark) {
+if (giantWordmark && !giantWordmark.querySelector('.gw-stage')) {
   const rawText = giantWordmark.textContent.trim();
   giantWordmark.setAttribute('aria-label', rawText);
   giantWordmark.innerHTML = `
@@ -279,101 +325,125 @@ if (giantWordmark) {
 
   const gwStage = giantWordmark.querySelector('.gw-stage');
   const gwBeam = giantWordmark.querySelector('.gw-beam');
-  let spotX = 0;
-  let spotY = 0;
-  let targetX = 0;
-  let targetY = 0;
-  let spotOpacity = 0;
-  let targetOpacity = 0;
-  let spotLerp = 0.18;
-  let spotRafId = null;
+  const gwHalo = giantWordmark.querySelector('.gw-halo');
+  const gwLit = giantWordmark.querySelector('.gw-lit');
 
-  function applySpotlight() {
-    gwStage.style.setProperty('--spot-x', `${spotX}px`);
-    gwStage.style.setProperty('--spot-y', `${spotY}px`);
-    gwStage.style.setProperty('--spot-opacity', spotOpacity.toFixed(3));
-    gwBeam.style.transform = `translate3d(${spotX}px, ${spotY}px, 0) translate(-50%, -50%)`;
+  let stageRect = null;
+  let rafId = null;
+  let pendingX = 0;
+  let pendingY = 0;
+
+  const invalidateRect = () => {
+    stageRect = null;
+  };
+
+  window.addEventListener('resize', invalidateRect, { passive: true });
+  window.addEventListener('scroll', invalidateRect, { passive: true });
+
+  function getRect() {
+    if (!stageRect) stageRect = gwStage.getBoundingClientRect();
+    return stageRect;
   }
 
-  function tickSpotlight() {
-    spotX += (targetX - spotX) * spotLerp;
-    spotY += (targetY - spotY) * spotLerp;
-    spotOpacity += (targetOpacity - spotOpacity) * 0.12;
-    applySpotlight();
-    const settled =
-      Math.abs(targetX - spotX) < 0.25 &&
-      Math.abs(targetY - spotY) < 0.25 &&
-      Math.abs(targetOpacity - spotOpacity) < 0.005;
-    if (!settled) {
-      spotRafId = requestAnimationFrame(tickSpotlight);
-    } else {
-      spotX = targetX;
-      spotY = targetY;
-      spotOpacity = targetOpacity;
-      applySpotlight();
-      spotRafId = null;
+  function applySpotlight(x, y) {
+    const px = `${x}px`;
+    const py = `${y}px`;
+    gwBeam.style.transform = `translate3d(${px}, ${py}, 0) translate(-50%, -50%)`;
+    gwHalo.style.setProperty('--spot-x', px);
+    gwHalo.style.setProperty('--spot-y', py);
+    gwLit.style.setProperty('--spot-x', px);
+    gwLit.style.setProperty('--spot-y', py);
+  }
+
+  function updateSpotlight(clientX, clientY) {
+    const rect = getRect();
+    pendingX = clientX - rect.left;
+    pendingY = clientY - rect.top;
+
+    // Saat pertama masuk, langsung muncul di titik kursor tanpa loncatan
+    if (!giantWordmark.classList.contains('is-lit')) {
+      applySpotlight(pendingX, pendingY);
+      giantWordmark.classList.add('is-lit');
+      return;
     }
-  }
 
-  function ensureSpotlightLoop() {
-    if (!spotRafId) spotRafId = requestAnimationFrame(tickSpotlight);
-  }
-
-  function setSpotTarget(clientX, clientY, lerpSpeed = 0.18) {
-    const rect = gwStage.getBoundingClientRect();
-    targetX = clientX - rect.left;
-    targetY = clientY - rect.top;
-    spotLerp = lerpSpeed;
-    if (spotOpacity < 0.04) {
-      spotX = targetX;
-      spotY = targetY;
+    // Batasi maksimal 1 pembaruan per frame layar, tanpa lerp/delay
+    if (!rafId) {
+      rafId = requestAnimationFrame(() => {
+        rafId = null;
+        applySpotlight(pendingX, pendingY);
+      });
     }
-    targetOpacity = 1;
-    ensureSpotlightLoop();
   }
 
   function hideSpotlight() {
-    targetOpacity = 0;
-    ensureSpotlightLoop();
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+    giantWordmark.classList.remove('is-lit');
   }
 
+  // Desktop (Mouse / Pen) — 1:1 instan tanpa lerp
   giantWordmark.addEventListener('pointerenter', (e) => {
-    if (e.pointerType === 'mouse') setSpotTarget(e.clientX, e.clientY, 0.18);
+    if (e.pointerType === 'mouse' || e.pointerType === 'pen') {
+      invalidateRect();
+      updateSpotlight(e.clientX, e.clientY);
+    }
   });
-  giantWordmark.addEventListener('pointermove', (e) => {
-    if (e.pointerType === 'mouse') setSpotTarget(e.clientX, e.clientY, 0.18);
-  });
+  giantWordmark.addEventListener(
+    'pointermove',
+    (e) => {
+      if (e.pointerType === 'mouse' || e.pointerType === 'pen') {
+        updateSpotlight(e.clientX, e.clientY);
+      }
+    },
+    { passive: true }
+  );
   giantWordmark.addEventListener('pointerleave', (e) => {
-    if (e.pointerType === 'mouse') hideSpotlight();
+    if (e.pointerType === 'mouse' || e.pointerType === 'pen') {
+      hideSpotlight();
+    }
   });
+
+  // Mobile (Sentuh & Geser; scroll vertikal tetap normal)
   giantWordmark.addEventListener(
     'touchstart',
     (e) => {
-      const t = e.touches[0];
-      if (t) setSpotTarget(t.clientX, t.clientY, 0.3);
+      const touch = e.touches[0];
+      if (touch) {
+        invalidateRect();
+        updateSpotlight(touch.clientX, touch.clientY);
+      }
     },
     { passive: true }
   );
   giantWordmark.addEventListener(
     'touchmove',
     (e) => {
-      const t = e.touches[0];
-      if (t) setSpotTarget(t.clientX, t.clientY, 0.3);
+      const touch = e.touches[0];
+      if (touch) updateSpotlight(touch.clientX, touch.clientY);
     },
     { passive: true }
   );
   giantWordmark.addEventListener('touchend', hideSpotlight, { passive: true });
   giantWordmark.addEventListener('touchcancel', hideSpotlight, { passive: true });
 
+  // Animasi masuk lembut saat footer tercapai
   gsap.fromTo(
     gwStage,
     { y: 40, opacity: 0 },
     {
       y: 0,
       opacity: 1,
-      duration: 1.05,
+      duration: 1.1,
       ease: 'power3.out',
-      scrollTrigger: { trigger: giantWordmark, start: 'top 92%', once: true },
+      onComplete: invalidateRect,
+      scrollTrigger: {
+        trigger: giantWordmark,
+        start: 'top 92%',
+        once: true,
+      },
     }
   );
 }
